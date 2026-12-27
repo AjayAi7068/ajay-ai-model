@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081426">
+<meta name="description" content="AJAY AI - Your personal multilingual AI assistant prototype">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AJAY AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081426;color:#eaf3ff;font:16px system-ui,Arial;min-height:100vh}
+header{padding:17px;display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#102e55,#07172d);border-bottom:1px solid #24476e;position:sticky;top:0}
+.logo{width:46px;height:46px;border-radius:15px;background:#124b86;display:grid;place-items:center;font-size:27px;box-shadow:0 0 22px #1677d866}
+h1{font-size:20px;margin:0;letter-spacing:1px}small{color:#78c5ff}
+main{max-width:760px;margin:auto;padding:14px;display:flex;flex-direction:column;min-height:calc(100dvh - 80px)}
+.toolbar{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+button,select{font:inherit;color:#d9eaff;background:#102744;border:1px solid #24568c;border-radius:12px;padding:10px}
+select{max-width:55%}.messages{flex:1;min-height:48vh;display:flex;flex-direction:column;gap:12px;padding:8px 0 18px}
+.bubble{padding:12px 14px;border-radius:15px;max-width:90%;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai{background:#122b49;border:1px solid #23496f;align-self:flex-start}.user{background:#1759a1;align-self:flex-end}
+.composer{display:flex;gap:8px;position:sticky;bottom:0;background:#0b1c31;padding:10px 0 env(safe-area-inset-bottom)}
+textarea{flex:1;min-width:0;resize:none;background:#10233b;color:white;border:1px solid #315477;border-radius:12px;padding:12px;font:inherit}
+.send{background:#247fe0;color:white;font-weight:bold;border:0}
+.hints{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.hints button{font-size:12px}
+.note{text-align:center;font-size:11px;color:#7293b9;padding:8px}
+</style>
+</head>
+<body>
+<header><div class="logo">✧</div><div><h1>AJAY AI</h1><small>Your Personal AI Assistant</small></div></header>
+<main>
+<div class="toolbar"><button id="new">＋ New Chat</button><select id="lang" aria-label="Language"><option>English</option><option>Hindi</option><option selected>Hinglish</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Bengali</option><option>Japanese</option><option>German</option><option>All languages</option></select></div>
+<section class="messages" id="messages"><div class="bubble ai"><b style="color:#72bdff">Hello! I'm AJAY AI.</b><br>Welcome! Ask me something to try this prototype. 🚀</div></section>
+<div class="hints"><button data-q="What is artificial intelligence?">What is AI?</button><button data-q="Teach me mathematics">Maths</button><button data-q="Tell me a story">Story</button></div>
+<div class="composer"><button id="mic" title="Voice input">🎙️</button><textarea id="input" rows="1" placeholder="Message AJAY AI..."></textarea><button class="send" id="send">➤</button></div>
+<div class="note">Prototype mode · Demo answers only · Internet AI not connected yet</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), messages=$('messages');
+function add(t,who){let d=document.createElement('div');d.className='bubble '+(who==='user'?'user':'ai');d.textContent=t;messages.appendChild(d);messages.scrollTop=messages.scrollHeight}
+function reply(q){
+let s=q.toLowerCase(),lang=$('lang').value;
+if(/hello|hi\\b|namaste|नमस्ते/.test(s))return 'Namaste! AJAY AI mein aapka swagat hai. 🚀';
+if(/artificial intelligence|what is ai|एआई क्या|ai kya/.test(s))return 'Artificial Intelligence (AI) यानी कृत्रिम बुद्धिमत्ता। यह कंप्यूटर को भाषा समझने, जानकारी का विश्लेषण करने और सवालों के जवाब देने जैसे काम करने में मदद करती है।';
+if(/math|गणित|गणना/.test(s))return 'Chalo Maths karte hain!\\n120 ÷ 10 + 5 × 2\\n= 12 + 10\\n= 22\\n\\nApna maths question bhejein!';
+if(/story|कहानी/.test(s))return 'एक छोटे से गाँव में अजय नाम का एक लड़का रहता था। उसे नई तकनीक सीखना पसंद था। उसने अपना AI बनाने का सपना देखा और शुरुआत कर दी। यही AJAY AI की कहानी है! ✨';
+if(/who are you|tum kaun|आप कौन/.test(s))return 'I am AJAY AI, your personal AI assistant project. Abhi main prototype mode mein hoon.';
+return 'Thanks for trying AJAY AI! This version is an interface prototype with sample replies. A real AI model/API and a secure backend must be connected to answer general questions intelligently.\\n\\nYour message: '+q+'\\n\\nSelected language: '+lang;
+}
+function send(q=$('input').value.trim()){q=q.trim();if(!q)return;add(q,'user');$('input').value='';setTimeout(()=>add(reply(q),'ai'),180)}
+$('send').onclick=()=>send();$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(b.dataset.q));
+$('new').onclick=()=>{messages.innerHTML='';add('New chat started! Welcome back to AJAY AI. ✨','ai')};
+$('mic').onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Voice input is not supported in this browser. Try Chrome on Android.','ai');return}let r=new SR();r.lang='hi-IN';r.onresult=e=>$('input').value=e.results[0][0].transcript;r.onerror=()=>add('Microphone permission or voice recognition is unavailable.','ai');r.start()};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
